@@ -1,7 +1,7 @@
 Name:     flatpak-xdg-utils
 Summary:  Command-line tools for use inside Flatpak sandboxes
-Version:  1.0.4
-Release:  4%{?dist}
+Version:  1.0.5
+Release:  1%{?dist}
 License:  LGPLv2+
 URL:      https://github.com/flatpak/flatpak-xdg-utils
 Source:   https://github.com/flatpak/%{name}/releases/download/%{version}/%{name}-%{version}.tar.xz
@@ -25,11 +25,20 @@ This package contains the flatpak-spawn command-line utility. It can be
 used to talk to the org.freedesktop.Flatpak service to spawn new sandboxes,
 run commands on the host, or use one of the session or system helpers.
 
+%package tests
+Summary:   Tests for %{name}
+License:   LGPLv2+
+Requires:  %{name}%{?_isa} = %{?epoch:%{epoch}:}%{version}-%{release}
+Requires:  flatpak-spawn%{?_isa} = %{?epoch:%{epoch}:}%{version}-%{release}
+
+%description tests
+This package contains installed tests for %{name}.
+
 %prep
 %autosetup
 
 %build
-%meson
+%meson -Dinstalled_tests=true
 %meson_build
 
 %install
@@ -48,7 +57,16 @@ mv $RPM_BUILD_ROOT%{_bindir}/xdg-open $RPM_BUILD_ROOT%{_bindir}/flatpak-xdg-open
 %license COPYING
 %{_bindir}/flatpak-spawn
 
+%files tests
+%{_datadir}/installed-tests
+%{_libexecdir}/installed-tests
+
 %changelog
+* Tue Apr 05 2022 Debarshi Ray <rishi@fedoraproject.org> - 1.0.5-1
+- Update to 1.0.5
+- Enable installed tests
+Resolves: #2068332
+
 * Fri Feb 05 2021 Kalev Lember <klember@redhat.com> - 1.0.4-4
 - Add flatpak- prefix to executables to avoid conflicting with xdg-utils
 
